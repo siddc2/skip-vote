@@ -14,7 +14,8 @@
 \title{Speculating on the Skip Vote: How Much of\\Block-Sparse Decode Attention's Vote Wait Is Exposed?}
 \author{\IEEEauthorblockN{Sidd Cheetancheri, Chidera Ibe, Aryan Sapre, Chetan Boddeti}
 \IEEEauthorblockA{Team BlockSkippers \quad CS 598 Hardware and Software for AI, Fall 2026\\
-University of Illinois Urbana-Champaign}}
+University of Illinois Urbana-Champaign\\
+Code and data: \url{https://github.com/siddc2/skip-vote}}}
 \maketitle
 
 \begin{abstract}
@@ -82,6 +83,9 @@ batch, length and sparsity showing that $D$ acts only through CTAs per SM and th
 harness, and TensorRT-LLM's split heuristic; the paper's artifact provides the reference numbers.
 
 \section{Approach}\label{sec:approach}
+\textbf{Key observation.} The vote wait is already hidden by the stock pipeline; depth changes only how many
+thread blocks fit per SM, and that trade-off flips with sparsity. The changes below are built to test this.
+
 \textbf{Depth knob.} The kernel hard-codes three score/value slots on the skip path; we make the count a compile-time
 parameter $D\in\{2,3,4\}$. Every slot index is taken modulo the count, so no other code changes.
 

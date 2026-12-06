@@ -1,0 +1,1095 @@
+nvcc: /usr/local/cuda/bin/nvcc (Build cuda_12.8.r12.8/compiler.35583870_0)
+cmake: cmake version 3.28.3
+BUILD_ROOT=/root/scratch/build
+name, driver_version, clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA H200, 595.112.07, 1980 MHz, 3201 MHz
+cat: .git/HEAD: No such file or directory
+ea09453cea8da9a361f5b992648d025e6290d97f179719c57105a8b89b0ecccc  /root/cs598/captures/qwen3-4b-narrativeqa-16k.cap
+{ "model": "Qwen/Qwen3-4B", "device": "mps", "dtype": "torch.float16", "layers": [  4,  18,  31 ], "seq": 16384, "nbQHeads": 32, "nbKHeads": 8, "headElems": 128, "prompt": {  "dataset": "THUDM/LongBench",  "subset": "narrativeqa",  "row": 0,  "id": "341d214a2c377691bf20e5a30b8f7979696bd19141ad9c9f",  "tokens_before_truncation": 31338 }, "decode_step": "last prompt token (query that produces the first answer token)", "next_token": "Frank", "self_check": {  "4": {   "max_abs_err": 0.00010403990745544434,   "max_abs_value": 0.309326171875  },  "18": {   "max_abs_err": 0.0009627342224121094,   "max_abs_value": 2.103515625  },  "31": {   "max_abs_err": 0.0027379989624023438,   "max_abs_value": 11.171875  } }}
+##### G: gate on captured inputs (bs 64)
+--- variant=llama_bf16_noskip_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=0 stats=0 nbBuf=2 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=53888 ctasPerSM=4 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 91.682182% (0.973301 ms, TOPS = 17.651127)
+[       OK ] Perf.sweep (9266 ms)
+--- variant=artllama_bf16_noskip tag=G nbsub=2 input=real
+CS598_POINT artifact=1 skip=0 stats=0 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 92.275635% (0.967042 ms, TOPS = 17.765381)
+[       OK ] Perf.cs598_point (9219 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 90.900047% (0.981676 ms, TOPS = 17.500547)
+[       OK ] Perf.sweep (8744 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 92.474632% (0.964961 ms, TOPS = 17.803694)
+[       OK ] Perf.sweep (8969 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 91.012451% (0.980464 ms, TOPS = 17.522186)
+[       OK ] Perf.sweep (9108 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+kernel skippedBlockCount: 0/157286 (0.00%)
+dramSolRatioWithSkip: 90.833839% (0.982392 ms, TOPS = 17.487801)
+[       OK ] Perf.sweep (8923 ms)
+--- variant=artllama_bf16_skipD3 tag=G nbsub=2 input=real
+CS598_POINT artifact=1 skip=1 stats=0 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 91.236649% (0.978054 ms, TOPS = 17.565350)
+[       OK ] Perf.cs598_point (9388 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.597702% (0.806838 ms, TOPS = 21.292841)
+[       OK ] Perf.sweep (9039 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.456207% (0.807871 ms, TOPS = 21.265600)
+[       OK ] Perf.sweep (8857 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.616577% (0.806700 ms, TOPS = 21.296474)
+[       OK ] Perf.sweep (8782 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+kernel skippedBlockCount: 59036/157286 (37.53%)
+dramSolRatioWithSkip: 89.787827% (0.807368 ms, TOPS = 21.278866)
+[       OK ] Perf.sweep (9311 ms)
+--- variant=artllama_bf16_skipD3 tag=G nbsub=2 input=real
+CS598_POINT artifact=1 skip=1 stats=0 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.363579% (0.808549 ms, TOPS = 21.247765)
+[       OK ] Perf.cs598_point (9245 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.642242% (0.672745 ms, TOPS = 25.536972)
+[       OK ] Perf.sweep (9195 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 127.266991% (0.701159 ms, TOPS = 24.502098)
+[       OK ] Perf.sweep (8901 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.760651% (0.672145 ms, TOPS = 25.559767)
+[       OK ] Perf.sweep (9143 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=G nbsub=2 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+kernel skippedBlockCount: 105783/157286 (67.26%)
+dramSolRatioWithSkip: 87.902275% (0.673866 ms, TOPS = 25.494490)
+[       OK ] Perf.sweep (9047 ms)
+--- variant=artllama_bf16_skipD3 tag=G nbsub=2 input=real
+CS598_POINT artifact=1 skip=1 stats=0 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.924622% (0.671316 ms, TOPS = 25.591333)
+[       OK ] Perf.cs598_point (8799 ms)
+GATE thresh=0 PASS (7 runs, one hash)
+GATE thresh=0.001 PASS (5 runs, one hash)
+GATE thresh=0.01 PASS (5 runs, one hash)
+0 llama_bf16_noskip_nopdl fnv1a64=31bc768406a919bd 
+0 artllama_bf16_noskip fnv1a64=31bc768406a919bd 
+0 llama_bf16_skipD3_nopdl fnv1a64=31bc768406a919bd 
+0 llama_bf16_skipD4_nopdl fnv1a64=31bc768406a919bd 
+0 llama_bf16_skipD3_nopdl_m2 fnv1a64=31bc768406a919bd CS598_M2 mismatches=0
+0 llama_bf16_skipD3stats_nopdl fnv1a64=31bc768406a919bd 
+0 artllama_bf16_skipD3 fnv1a64=31bc768406a919bd 
+0.001 llama_bf16_skipD3_nopdl fnv1a64=cb7587b3acd1006b 
+0.001 llama_bf16_skipD4_nopdl fnv1a64=cb7587b3acd1006b 
+0.001 llama_bf16_skipD3_nopdl_m2 fnv1a64=cb7587b3acd1006b CS598_M2 mismatches=0
+0.001 llama_bf16_skipD3stats_nopdl fnv1a64=cb7587b3acd1006b 
+0.001 artllama_bf16_skipD3 fnv1a64=cb7587b3acd1006b 
+0.01 llama_bf16_skipD3_nopdl fnv1a64=9f6c8e113bb69b27 
+0.01 llama_bf16_skipD4_nopdl fnv1a64=9f6c8e113bb69b27 
+0.01 llama_bf16_skipD3_nopdl_m2 fnv1a64=9f6c8e113bb69b27 CS598_M2 mismatches=0
+0.01 llama_bf16_skipD3stats_nopdl fnv1a64=9f6c8e113bb69b27 
+0.01 artllama_bf16_skipD3 fnv1a64=9f6c8e113bb69b27 
+GATE_RESULT PASS
+##### G: host reference check, one request per capture entry
+--- variant=llama_bf16_skipD3_nopdl tag=R nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=3 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=96 nbSMs=132
+CS598_HASH fnv1a64=542f670830f05255 bytes=24576
+dramSolRatio: 56.875889% (0.073544 ms, TOPS = 10.950041)
+host skippedBlockCount: 0/0 (0.00%)
+CS598_REFSUM nbErrors=0 headsWithErr=0 ofHeads=24 maxAbsErr=0.062500 maxRelErr=0.000000 nearAllHeads=0 nearInErrHeads=0
+[       OK ] Perf.sweep (1165 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=R nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=3 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=96 nbSMs=132
+CS598_HASH fnv1a64=b49f91152d7b79b5 bytes=24576
+dramSolRatio: 58.895771% (0.071021 ms, TOPS = 11.338918)
+host skippedBlockCount: 1733/6144 (28.21%)
+CS598_REFSUM nbErrors=0 headsWithErr=0 ofHeads=24 maxAbsErr=0.062500 maxRelErr=0.000000 nearAllHeads=71 nearInErrHeads=0
+[       OK ] Perf.sweep (1186 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=R nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=3 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=96 nbSMs=132
+CS598_HASH fnv1a64=e554e2b69a101a83 bytes=24576
+dramSolRatio: 60.790642% (0.068808 ms, TOPS = 11.703728)
+host skippedBlockCount: 3566/6144 (58.04%)
+CS598_REFSUM nbErrors=0 headsWithErr=0 ofHeads=24 maxAbsErr=0.031250 maxRelErr=0.000000 nearAllHeads=81 nearInErrHeads=0
+[       OK ] Perf.sweep (1136 ms)
+##### T: captured inputs, D=3 vs D=4 vs M2(D=3)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 92.487396% (0.964828 ms, TOPS = 17.806150)
+[       OK ] Perf.sweep (9438 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 91.061111% (0.979940 ms, TOPS = 17.531555)
+[       OK ] Perf.sweep (9234 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 90.860405% (0.982104 ms, TOPS = 17.492914)
+[       OK ] Perf.sweep (9073 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.458839% (0.807852 ms, TOPS = 21.266106)
+[       OK ] Perf.sweep (8945 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.378250% (0.808442 ms, TOPS = 21.250589)
+[       OK ] Perf.sweep (8976 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.340034% (0.808722 ms, TOPS = 21.243233)
+[       OK ] Perf.sweep (9312 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 127.250565% (0.701250 ms, TOPS = 24.498936)
+[       OK ] Perf.sweep (8582 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.882370% (0.671529 ms, TOPS = 25.583199)
+[       OK ] Perf.sweep (8617 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.623749% (0.672839 ms, TOPS = 25.533411)
+[       OK ] Perf.sweep (9349 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.391937% (0.509022 ms, TOPS = 17.402721)
+[       OK ] Perf.sweep (4930 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.717682% (0.507194 ms, TOPS = 17.465437)
+[       OK ] Perf.sweep (4830 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.587715% (0.507922 ms, TOPS = 17.440414)
+[       OK ] Perf.sweep (4871 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 102.996872% (0.446727 ms, TOPS = 19.829491)
+[       OK ] Perf.sweep (5149 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.075432% (0.446387 ms, TOPS = 19.844616)
+[       OK ] Perf.sweep (4656 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 102.850410% (0.447363 ms, TOPS = 19.801292)
+[       OK ] Perf.sweep (4689 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 118.901207% (0.386972 ms, TOPS = 22.891474)
+[       OK ] Perf.sweep (4749 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.830093% (0.368593 ms, TOPS = 24.032932)
+[       OK ] Perf.sweep (4744 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.417458% (0.369815 ms, TOPS = 23.953491)
+[       OK ] Perf.sweep (4698 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 93.633629% (1.906033 ms, TOPS = 18.026829)
+[       OK ] Perf.sweep (18805 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.755371% (1.945050 ms, TOPS = 17.665216)
+[       OK ] Perf.sweep (18855 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.693916% (1.946354 ms, TOPS = 17.653385)
+[       OK ] Perf.sweep (19310 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 122.081062% (1.461888 ms, TOPS = 23.503677)
+[       OK ] Perf.sweep (19421 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 123.791420% (1.441690 ms, TOPS = 23.832964)
+[       OK ] Perf.sweep (18557 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 123.562393% (1.444362 ms, TOPS = 23.788870)
+[       OK ] Perf.sweep (18444 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 138.552338% (1.288097 ms, TOPS = 26.674810)
+[       OK ] Perf.sweep (19465 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.314194% (1.211484 ms, TOPS = 28.361689)
+[       OK ] Perf.sweep (18256 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r1 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.163635% (1.212723 ms, TOPS = 28.332705)
+[       OK ] Perf.sweep (18718 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 90.930161% (0.981351 ms, TOPS = 17.506344)
+[       OK ] Perf.sweep (9489 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 90.723930% (0.983582 ms, TOPS = 17.466639)
+[       OK ] Perf.sweep (9411 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 92.498466% (0.964712 ms, TOPS = 17.808281)
+[       OK ] Perf.sweep (9280 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.631943% (0.806588 ms, TOPS = 21.299431)
+[       OK ] Perf.sweep (9163 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.391632% (0.808344 ms, TOPS = 21.253166)
+[       OK ] Perf.sweep (9436 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.478226% (0.807710 ms, TOPS = 21.269836)
+[       OK ] Perf.sweep (9500 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.888336% (0.671499 ms, TOPS = 25.584347)
+[       OK ] Perf.sweep (9424 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.536713% (0.673281 ms, TOPS = 25.516653)
+[       OK ] Perf.sweep (9203 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 127.292274% (0.701020 ms, TOPS = 24.506966)
+[       OK ] Perf.sweep (9291 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.662437% (0.507503 ms, TOPS = 17.454802)
+[       OK ] Perf.sweep (5195 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.536102% (0.508211 ms, TOPS = 17.430479)
+[       OK ] Perf.sweep (5132 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.395004% (0.509005 ms, TOPS = 17.403313)
+[       OK ] Perf.sweep (4999 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.164185% (0.446003 ms, TOPS = 19.861700)
+[       OK ] Perf.sweep (5257 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 102.761543% (0.447750 ms, TOPS = 19.784182)
+[       OK ] Perf.sweep (5496 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.004768% (0.446693 ms, TOPS = 19.831009)
+[       OK ] Perf.sweep (5314 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.631325% (0.369181 ms, TOPS = 23.994665)
+[       OK ] Perf.sweep (5586 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.314095% (0.370123 ms, TOPS = 23.933590)
+[       OK ] Perf.sweep (5322 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 118.895485% (0.386991 ms, TOPS = 22.890371)
+[       OK ] Perf.sweep (5508 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.793068% (1.944252 ms, TOPS = 17.672476)
+[       OK ] Perf.sweep (20361 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.726807% (1.945656 ms, TOPS = 17.659718)
+[       OK ] Perf.sweep (18634 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 93.626114% (1.906186 ms, TOPS = 18.025383)
+[       OK ] Perf.sweep (17654 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 124.128082% (1.437780 ms, TOPS = 23.897779)
+[       OK ] Perf.sweep (17800 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 123.835136% (1.441181 ms, TOPS = 23.841377)
+[       OK ] Perf.sweep (18239 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 122.088303% (1.461801 ms, TOPS = 23.505070)
+[       OK ] Perf.sweep (17713 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.337250% (1.211295 ms, TOPS = 28.366127)
+[       OK ] Perf.sweep (18184 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.068756% (1.213506 ms, TOPS = 28.314434)
+[       OK ] Perf.sweep (18338 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r2 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 138.849380% (1.285341 ms, TOPS = 26.731998)
+[       OK ] Perf.sweep (18048 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 90.974030% (0.980878 ms, TOPS = 17.514791)
+[       OK ] Perf.sweep (9222 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 92.528976% (0.964394 ms, TOPS = 17.814156)
+[       OK ] Perf.sweep (9406 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=31bc768406a919bd bytes=524288
+dramSolRatio: 91.010788% (0.980482 ms, TOPS = 17.521868)
+[       OK ] Perf.sweep (9108 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.809982% (0.805292 ms, TOPS = 21.333708)
+[       OK ] Perf.sweep (9249 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.568939% (0.807048 ms, TOPS = 21.287302)
+[       OK ] Perf.sweep (9270 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+dramSolRatio: 110.581398% (0.806957 ms, TOPS = 21.289701)
+[       OK ] Perf.sweep (9184 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 132.742950% (0.672235 ms, TOPS = 25.556358)
+[       OK ] Perf.sweep (9188 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 127.441429% (0.700199 ms, TOPS = 24.535683)
+[       OK ] Perf.sweep (9364 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=2 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+dramSolRatio: 133.025513% (0.670807 ms, TOPS = 25.610758)
+[       OK ] Perf.sweep (9369 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.463470% (0.508620 ms, TOPS = 17.416494)
+[       OK ] Perf.sweep (4981 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.452728% (0.508680 ms, TOPS = 17.414425)
+[       OK ] Perf.sweep (4857 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3c21d5aea3006295 bytes=270336
+dramSolRatio: 90.532341% (0.508233 ms, TOPS = 17.429752)
+[       OK ] Perf.sweep (5028 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.420029% (0.444899 ms, TOPS = 19.910959)
+[       OK ] Perf.sweep (5640 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.035698% (0.446559 ms, TOPS = 19.836966)
+[       OK ] Perf.sweep (4892 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+dramSolRatio: 103.521965% (0.444461 ms, TOPS = 19.930584)
+[       OK ] Perf.sweep (4896 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.246201% (0.370325 ms, TOPS = 23.920521)
+[       OK ] Perf.sweep (4898 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 119.108818% (0.386298 ms, TOPS = 22.931444)
+[       OK ] Perf.sweep (4964 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=4 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+dramSolRatio: 124.676918% (0.369046 ms, TOPS = 24.003445)
+[       OK ] Perf.sweep (4892 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.766647% (1.944811 ms, TOPS = 17.667389)
+[       OK ] Perf.sweep (18727 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 93.687103% (1.904945 ms, TOPS = 18.037127)
+[       OK ] Perf.sweep (17809 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=324f687e91519ad4 bytes=1048576
+dramSolRatio: 91.715134% (1.945904 ms, TOPS = 17.657471)
+[       OK ] Perf.sweep (17761 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 123.873970% (1.440729 ms, TOPS = 23.848856)
+[       OK ] Perf.sweep (18019 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 122.202911% (1.460430 ms, TOPS = 23.527134)
+[       OK ] Perf.sweep (18292 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+dramSolRatio: 123.513756% (1.444931 ms, TOPS = 23.779507)
+[       OK ] Perf.sweep (17440 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.275833% (1.211800 ms, TOPS = 28.354301)
+[       OK ] Perf.sweep (18466 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 138.820511% (1.285608 ms, TOPS = 26.726440)
+[       OK ] Perf.sweep (18205 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=T-r3 nbsub=1 input=real
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+dramSolRatio: 147.650009% (1.208729 ms, TOPS = 28.426344)
+[       OK ] Perf.sweep (18047 ms)
+##### C: random-input control at matched sparsity
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 110.614464% (0.806716 ms, TOPS = 21.296066)
+[       OK ] Perf.sweep (9114 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 111.253036% (0.802085 ms, TOPS = 21.419008)
+[       OK ] Perf.sweep (8905 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 111.205078% (0.802431 ms, TOPS = 21.409775)
+[       OK ] Perf.sweep (9097 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 129.032120% (0.691567 ms, TOPS = 24.841932)
+[       OK ] Perf.sweep (8832 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 136.215118% (0.655099 ms, TOPS = 26.224838)
+[       OK ] Perf.sweep (8552 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 135.972015% (0.656270 ms, TOPS = 26.178034)
+[       OK ] Perf.sweep (8792 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 100.489998% (0.457871 ms, TOPS = 19.346853)
+[       OK ] Perf.sweep (4608 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 102.007507% (0.451060 ms, TOPS = 19.639013)
+[       OK ] Perf.sweep (4576 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 102.056595% (0.450843 ms, TOPS = 19.648462)
+[       OK ] Perf.sweep (4765 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 117.816254% (0.390536 ms, TOPS = 22.682592)
+[       OK ] Perf.sweep (4688 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 123.787537% (0.371697 ms, TOPS = 23.832216)
+[       OK ] Perf.sweep (4870 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 123.514351% (0.372519 ms, TOPS = 23.779621)
+[       OK ] Perf.sweep (4812 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 121.419083% (1.469858 ms, TOPS = 23.376230)
+[       OK ] Perf.sweep (17297 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 124.238968% (1.436496 ms, TOPS = 23.919128)
+[       OK ] Perf.sweep (17080 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 124.233231% (1.436563 ms, TOPS = 23.918022)
+[       OK ] Perf.sweep (17597 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 138.464005% (1.288918 ms, TOPS = 26.657804)
+[       OK ] Perf.sweep (17643 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 147.744675% (1.207954 ms, TOPS = 28.444567)
+[       OK ] Perf.sweep (17151 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r1 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 147.581680% (1.209288 ms, TOPS = 28.413189)
+[       OK ] Perf.sweep (17564 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 111.089897% (0.803263 ms, TOPS = 21.387602)
+[       OK ] Perf.sweep (8707 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 111.094238% (0.803232 ms, TOPS = 21.388435)
+[       OK ] Perf.sweep (8804 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+dramSolRatio: 110.594986% (0.806858 ms, TOPS = 21.292318)
+[       OK ] Perf.sweep (8629 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 136.250961% (0.654927 ms, TOPS = 26.231739)
+[       OK ] Perf.sweep (8519 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 135.946686% (0.656393 ms, TOPS = 26.173155)
+[       OK ] Perf.sweep (8551 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=2 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+dramSolRatio: 129.054871% (0.691445 ms, TOPS = 24.846310)
+[       OK ] Perf.sweep (8702 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 102.011475% (0.451042 ms, TOPS = 19.639778)
+[       OK ] Perf.sweep (4654 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 101.820778% (0.451887 ms, TOPS = 19.603062)
+[       OK ] Perf.sweep (4574 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+dramSolRatio: 100.507759% (0.457790 ms, TOPS = 19.350275)
+[       OK ] Perf.sweep (4564 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1056
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 123.772934% (0.371741 ms, TOPS = 23.829405)
+[       OK ] Perf.sweep (4647 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 123.596123% (0.372273 ms, TOPS = 23.795364)
+[       OK ] Perf.sweep (4575 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=4 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+dramSolRatio: 117.890549% (0.390290 ms, TOPS = 22.696896)
+[       OK ] Perf.sweep (4667 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 124.315117% (1.435616 ms, TOPS = 23.933788)
+[       OK ] Perf.sweep (17152 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 124.220184% (1.436714 ms, TOPS = 23.915510)
+[       OK ] Perf.sweep (17827 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+dramSolRatio: 121.430382% (1.469721 ms, TOPS = 23.378405)
+[       OK ] Perf.sweep (16828 ms)
+--- variant=llama_bf16_skipD3_nopdl_m2 tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_M2 mismatches=0 gridCtas=1024
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 147.721863% (1.208141 ms, TOPS = 28.440176)
+[       OK ] Perf.sweep (16970 ms)
+--- variant=llama_bf16_skipD3_nopdl tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 147.628922% (1.208901 ms, TOPS = 28.422283)
+[       OK ] Perf.sweep (17032 ms)
+--- variant=llama_bf16_skipD4_nopdl tag=C-r2 nbsub=1 input=syn
+CS598_POINT skip=1 stats=0 nbBuf=4 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=89216 ctasPerSM=2 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+dramSolRatio: 138.467789% (1.288883 ms, TOPS = 26.658535)
+[       OK ] Perf.sweep (17613 ms)
+##### S: achieved sparsity (stats builds; timings not used)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=2 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=cb7587b3acd1006b bytes=524288
+kernel skippedBlockCount: 59036/157286 (37.53%)
+dramSolRatioWithSkip: 89.897606% (0.806382 ms, TOPS = 21.304882)
+[       OK ] Perf.sweep (9184 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=2 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=9f6c8e113bb69b27 bytes=524288
+kernel skippedBlockCount: 105783/157286 (67.26%)
+dramSolRatioWithSkip: 88.012939% (0.673019 ms, TOPS = 25.526588)
+[       OK ] Perf.sweep (9516 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=2 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=eb5fbe32aa98e85c bytes=524288
+kernel skippedBlockCount: 60392/157286 (38.40%)
+dramSolRatioWithSkip: 89.990410% (0.801277 ms, TOPS = 21.440617)
+[       OK ] Perf.sweep (8685 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=2 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=64 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=2 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=8c23f5f9607cc39f bytes=524288
+kernel skippedBlockCount: 110626/157286 (70.33%)
+dramSolRatioWithSkip: 88.129982% (0.656540 ms, TOPS = 26.167276)
+[       OK ] Perf.sweep (8441 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=4 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=007c6761153b4e65 bytes=270336
+kernel skippedBlockCount: 22875/81100 (28.21%)
+dramSolRatioWithSkip: 88.682350% (0.445682 ms, TOPS = 19.876005)
+[       OK ] Perf.sweep (4867 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=4 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=3738c227640f0083 bytes=270336
+kernel skippedBlockCount: 47071/81100 (58.04%)
+dramSolRatioWithSkip: 88.355293% (0.369667 ms, TOPS = 23.963093)
+[       OK ] Perf.sweep (4798 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=4 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=31e6f938aa14a4bd bytes=270336
+kernel skippedBlockCount: 19036/81100 (23.47%)
+dramSolRatioWithSkip: 89.921501% (0.451648 ms, TOPS = 19.613453)
+[       OK ] Perf.sweep (4907 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=4 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=33 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=4 gridCtas=1056 nbSMs=132
+CS598_HASH fnv1a64=1042305e26089450 bytes=270336
+kernel skippedBlockCount: 45937/81100 (56.64%)
+dramSolRatioWithSkip: 88.569519% (0.372404 ms, TOPS = 23.786976)
+[       OK ] Perf.sweep (4919 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=1 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.001
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=33757fbc3cd0c6b5 bytes=1048576
+kernel skippedBlockCount: 173032/314572 (55.01%)
+dramSolRatioWithSkip: 89.955101% (1.438461 ms, TOPS = 23.886450)
+[       OK ] Perf.sweep (18213 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=1 input=real
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.01
+CS598_CAPTURE file=/root/tmp/cs598-pod1.cap entries=3 seq=16384 qHeads=32 kvHeads=8 headElems=128 clamped=0
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=39fc1d90b60b7b56 bytes=1048576
+kernel skippedBlockCount: 256512/314572 (81.54%)
+dramSolRatioWithSkip: 87.230095% (1.211990 ms, TOPS = 28.349852)
+[       OK ] Perf.sweep (17778 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=1 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.45
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=28fa5fde2a0a9a3a bytes=1048576
+kernel skippedBlockCount: 170684/314572 (54.26%)
+dramSolRatioWithSkip: 90.530914% (1.436667 ms, TOPS = 23.916277)
+[       OK ] Perf.sweep (16838 ms)
+--- variant=llama_bf16_skipD3stats_nopdl tag=S nbsub=1 input=syn
+CS598_POINT skip=1 stats=1 nbBuf=3 cacheElem=0 inputFp16=0 nbKHeads=8 headGrp=4 bs=128 seq=16384 thresh=0.68
+CS598_KERNEL smemBytes=71552 ctasPerSM=3 nbSubSeqPerSeq=1 gridCtas=1024 nbSMs=132
+CS598_HASH fnv1a64=65be7f0211a02112 bytes=1048576
+kernel skippedBlockCount: 254632/314572 (80.95%)
+dramSolRatioWithSkip: 87.882576% (1.209058 ms, TOPS = 28.418594)
+[       OK ] Perf.sweep (16862 ms)
+##### done

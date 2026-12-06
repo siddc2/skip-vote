@@ -1,0 +1,236 @@
+% CS 598: Hardware and Software for AI (Fall 2026)
+% Project proposal -- 1 page excluding references (per CS598_Project_Guide.pdf)
+% Revised 9/27 per instructor feedback.
+% Compile: pdflatex proposal.tex  (twice, for the bibliography)
+
+\documentclass[9pt,twocolumn]{extarticle}
+\usepackage[margin=0.5in]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.45pt}
+\setlength{\columnsep}{0.25in}
+\linespread{1.0}
+\pagestyle{empty}
+
+\sloppy
+\emergencystretch=1em
+
+% Headings on their own line, with air above them.
+\newcommand{\sect}[1]{\vspace{2.9pt}{\bfseries #1}\par\vspace{1pt}}
+\newcommand{\cd}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+\textbf{\large Speculating on the Skip Vote}\\[2pt]
+\textbf{\large Trading Occupancy for Bandwidth in Block-Sparse Attention Decode}\\[5pt]
+CS 598 Hardware and Software for AI, Fall 2026\\[1pt]
+Sidd Cheetancheri, Chidera Ibe, Aryan Sapre, Chetan Boddeti
+\end{center}
+\vspace{8pt}
+}]
+
+\sect{A. Problem and motivation}
+LLM decoding is bandwidth-bound at serving scale: every generated token
+streams the whole KV cache. BLASST~\cite{blasst} reduces that traffic
+by skipping the value load for key blocks whose softmax contribution
+falls below a computed threshold. It is an
+MLSys'26 oral, and a skip-softmax decode kernel ships in NVIDIA's
+TensorRT-LLM~\cite{trtpr}.
+
+The vote depends on the query-key product, which the paper calls BMM1,
+so ``V cannot be pre-fetched until the skip-check is computed after
+BMM1.'' BLASST batches $D$ of those products so the surviving value
+loads issue together, and prices this at $D$ score buffers,
+``relatively small with a query sequence length of 1.''
+
+In the shipped kernel they are not small. Score and value tiles share
+the same slots, so $D$ sets the value buffer count too. Enabling
+skipping raises it from two to three, an extra value tile per thread
+block. The schedule is not free either. At zero sparsity, where the
+machinery runs and saves nothing, the paper reports
+\textbf{0.96$\times$ on H200}; our first milestone checks the shipped
+kernel against that.
+
+So the fix for delayed value loads is paid in occupancy by every
+deployment that turns skipping on, and nobody has broken that price
+down or swept $D$. We change only when memory moves, not which blocks
+are attended or the arithmetic: a systems question, not an algorithmic
+one.
+
+\sect{B. Research questions}
+\textbf{1.} What does batched scheduling buy across batch size and
+sequence length, and is $D{=}3$ right everywhere? It was fixed at
+compile time and validated only at large batch. $D$ hides the vote
+latency within a thread block; serving batch hides it across blocks.
+Deeper pipelines cost shared memory, capping residency, so we expect
+the best depth to fall as batch rises.
+
+\textbf{2.} Can a prefetch hold the same result at a \emph{lower} $D$,
+trading shared memory for bandwidth? A wrong prefetch spends the
+traffic the skip saved, so this pays only where occupancy binds
+tighter than bandwidth, e.g. small batch.
+
+\textbf{If $D{=}3$ holds and prefetch does not help,} we still deliver
+(a) the zero-sparsity overhead split into extra value buffer, vote
+wait and batched schedule; (b) latency vs.\ shared memory for each $D$
+across batch and length; (c) an upper bound on what \emph{any}
+prefetcher could win, from the no-wait oracle and recorded votes. If
+(c) is within noise, no estimator can pay and BLASST's mitigation
+already suffices. That is a complete project.
+
+\sect{C. Metrics}
+Primary: \textbf{decode latency at unchanged output}, per kernel call
+and per generated token end to end. Secondary: shared memory per thread
+block, wasted prefetch bytes, cache hit rate and achieved sparsity,
+reported with every latency number.
+
+Required target: a per-regime $D$ that beats fixed $D{=}3$ somewhere in
+the grid, plus a measured prefetch bound. Stretch target: stock latency
+at $D{=}2$ with a live estimator, wasting under 5\% of the traffic
+skipping saves.
+
+\sect{D. Approach and milestones}
+M0--M2 are the required project, in order; the estimator is a stretch
+goal.
+
+\textbf{M0. Reproduce (Phase I, by Oct 15).} Build the stock kernel and
+reproduce the paper's H200 decode points, including 0.96$\times$. Then
+run the $D$ sweep, both controls and the end-to-end baseline (E). We
+show this at the mid-semester review; nothing below starts before it.
+
+\textbf{M1. Reorder, no speculation (Phase II).} The loader looks up
+which page of the paged cache holds a tile after the vote, though the
+answer never depends on it. Hoisting it cannot change results; a full
+iteration of lead also needs double-buffered page indices.
+
+\textbf{M2. Prefetch with recorded votes (by Nov 19).} Record which
+tiles a run used, then re-run prefetching exactly those with a bulk
+prefetch instruction already in the kernel's headers. The loader still
+waits for the real vote; only the data arrives early. Nothing is
+wasted, so this bounds any predictor. We then rerun end to end with the
+best $D$ and M1--M2.
+
+\textbf{Stretch: estimator,} only if M2 beats stock by more than noise.
+First the last step's vote for the same block, then a partial
+query-key product over a reduced basis~\cite{estimators}. Mispredictions
+appear only here, hence the 5\% budget.
+
+\sect{E. Evaluation}
+\textbf{Workload.} Llama-3.1-8B and Qwen3-8B attention shapes on one
+H200 (the kernel is Hopper-only), as a single-layer kernel benchmark
+over a synthetic KV cache, block scores replayed from RULER and
+LongBench so sparsity is realistic. Lengths 4K--128K, batch 1--128,
+where memory allows, including the small-batch corner BLASST omits.
+
+\textbf{End to end.} TensorRT-LLM JIT-compiles this same kernel source
+at runtime, so a rebuild puts our kernel in the full model with no
+new integration. We run Llama-3.1-8B on RULER and LongBench
+prompts at points that fit (1$\times$128K, 8$\times$32K, 64$\times$8K),
+forcing the XQA path, greedy decoding with identical tokens required.
+For the rest of the grid, attention's measured share $f$ of decode time
+and kernel speedup $s$ project end-to-end speedup as $1/((1-f)+f/s)$;
+the measured points check it.
+
+\textbf{Baselines.} Stock BLASST; skipping compiled out, as a
+sparsity-free control; and a no-wait oracle where the loader never
+blocks. Unlike M2, which keeps the wait, this removes the dependency
+and so bounds it.
+
+\textbf{Protocol.} Sweep $D \in \{2,3,4\}$ and multi-block splitting on
+and off, resolving latency to $\pm$1\%. $D$ is a compile-time constant
+pinned to 3 on the skip path, so each point is its own build. Locked
+clocks, flushed caches, cold and warm runs separated, spread reported.
+Output-hash equality against stock BLASST gates every build.
+
+\sect{F. Feasibility}
+TensorRT-LLM is open and the baseline ships in it, so nothing is
+reimplemented. Its kernel harness already allocates a synthetic KV
+cache, takes batch size, sequence length and a sparsity threshold,
+counts skipped blocks, and hashes the output. We add per-iteration
+timing (it averages 100 runs behind one pair of events), cache
+flushing, vote record and replay, and the $D$ build matrix. End to end
+needs a source build but no new code; we do it in M0, and if it stalls
+the projection in E covers it.
+
+\sect{G. Risks}
+\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{0.31\columnwidth}X@{}}
+\toprule
+\textbf{Risk} & \textbf{Mitigation} \\
+\midrule
+Overhead is small (main) & Deliver (a)--(c) in B; the bound rules out predictors. \\
+\addlinespace[2pt]
+Baseline doesn't reproduce & Use our own stock numbers; the paper's may predate it. \\
+\addlinespace[2pt]
+Votes unstable (stretch) & Measure overlap first; if low, go straight to partial query-key. \\
+\bottomrule
+\end{tabularx}
+}
+
+\sect{H. Related work}
+\textbf{BLASST}~\cite{blasst} is the baseline and its mitigation the
+target: we change when value tiles move, not which. \textbf{PRR}~\cite{prr}
+hides an analogous stall in top-$k$ attention by overlapping a separate
+selection pass; here the selector is the scoring product, so only the
+load can be speculated. \textbf{CoSA}~\cite{cosa} also lets a cheap proxy
+drive scheduling, but skips more blocks, changing the output. \textbf{Asynchronous KV prefetching}~\cite{asyncprefetch} uses
+the same instruction for dense attention, where it knows what it needs.
+\textbf{Quest, SparQ, Loki}~\cite{estimators} compete with BLASST,
+not with this work; we borrow them as estimators.
+
+\sect{I. Team}
+\emph{Sidd Cheetancheri} --- kernel: hoist, prefetch path, vote
+buffer, output-hash gate. \emph{Chidera Ibe} --- harness and
+timing rigor. \emph{Aryan Sapre} --- oracle, characterization, end-to-end
+runs. \emph{Chetan Boddeti} --- $D$ build matrix, vote overlap,
+estimator (stretch). All share analysis and the
+report.
+
+\clearpage
+{\footnotesize
+\emph{Generative AI disclosure:} an LLM
+assistant was used substantively in drafting this proposal and in
+locating and cross-checking sources. All technical claims were verified
+by the authors against the TensorRT-LLM source and the cited papers.
+
+\vspace{4pt}
+\begin{thebibliography}{9}
+\bibitem{blasst} J. Yuan, C. Shinn, K. Xu, et al. ``BLASST: Dynamic
+BLocked Attention Sparsity via Softmax Thresholding.'' MLSys 2026
+(oral). arXiv:2512.12087.
+\bibitem{trtpr} NVIDIA/TensorRT-LLM PR \#10264, ``[TRTLLM-10022][feat]
+Add hopper xqa decode support for skip softmax attention,'' merged Jan.\ 2026
+(prefill: PR \#9821, Dec.\ 2025). The paper's H200 decode numbers come from
+its artifact, {\small\nolinkurl{github.com/cameronshinn/blasst-ae-mlsys26}},
+which runs the same kernel at {\small\nolinkurl{pengbowang-nv/TensorRT-LLM@ae01297}}. Kernel source:
+\cd{cpp/kernels/xqa/mha\_sm90.cu}, \cd{tma.h}, \cd{test/test.cpp}.
+Runtime JIT path (NVRTC):
+{\small\nolinkurl{cpp/tensorrt_llm/kernels/decoderMaskedMultiheadAttention/decoderXQAImplJIT/}}.
+\bibitem{prr} T. Wang, G. Rattihalli, A. Dhakal, J. Li, Z. Ren, D.
+Milojicic, L. Shangguan. ``Predict, Reuse, and Repair: Accelerating
+Dynamic Sparse Attention for Long-Context LLM Decoding.''
+arXiv:2606.30389, June 2026.
+\bibitem{cosa} Y. Xue, L. Niu, H. Liu, et al. ``CoSA: Accelerating
+Long-Context Inference via Proxy-Kernel Co-Designed Sparse Attention.''
+arXiv:2607.25291, July 2026.
+\bibitem{asyncprefetch} Y. Dong, Y. Miao, W. Li, et al. ``Accelerating
+LLM Inference Throughput via Asynchronous KV Cache Prefetching.''
+arXiv:2504.06319, 2025.
+\bibitem{estimators} J. Tang et al. ``Quest: Query-Aware Sparsity for
+Efficient Long-Context LLM Inference.'' ICML 2024. --- L. Ribar et al.
+``SparQ Attention: Bandwidth-Efficient LLM Inference.'' ICML 2024. ---
+P. Singhania et al. ``Loki: Low-Rank Keys for Efficient Sparse
+Attention.'' NeurIPS 2024.
+\end{thebibliography}
+}
+
+\end{document}

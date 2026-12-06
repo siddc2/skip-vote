@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run a command on Delta ONLY through an already-open shared connection (opened by a human with `ssh delta`).
+# Never authenticates: if the connection is gone it exits 255 without contacting Delta's login service.
+# Usage: scripts/dssh '<remote command>'
+if ! ssh -O check delta-auto >/dev/null 2>&1; then
+  echo "dssh: no open Delta connection. A human must run 'ssh delta' (password + Duo) first. Not connecting." >&2
+  exit 255
+fi
+exec ssh delta-auto "$@"

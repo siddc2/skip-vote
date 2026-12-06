@@ -1,0 +1,7 @@
+name, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA H200, 595.112.07, 143771 MiB, 1980 MHz, 3201 MHz
+bash: line 1: nvcc: command not found
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+149
+##### done
+nvcc: cuda_12.8.r12.8/compiler.35583870_0 (from build log)

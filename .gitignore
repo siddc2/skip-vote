@@ -1,0 +1,24 @@
+.DS_Store
+build*/
+*.o
+*.cubin
+*.ptx
+*.ii
+*.fatbin*
+*.module_id
+*.cudafe*
+*.reg.c
+__pycache__/
+.venv/
+*.ncu-rep
+*.nsys-rep
+*.sqlite
+results/raw/**/*.log.gz
+# LaTeX build files
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# captured real-model attention inputs (hundreds of MB; regenerate with analysis/capture_attention.py)
+captures/

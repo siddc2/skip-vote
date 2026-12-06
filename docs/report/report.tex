@@ -1,0 +1,247 @@
+% CS 598 final report. Build: cd docs/report && tectonic report.tex   (figures: python3 analysis/make_figures.py)
+% Limit: 4 pages including figures and tables; references and the contribution statement may run past it.
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\newcommand{\cd}[1]{\texttt{\small #1}}
+\graphicspath{{figs/}}
+
+\begin{document}
+\title{Speculating on the Skip Vote: How Much of\\Block-Sparse Decode Attention's Vote Wait Is Exposed?}
+\author{\IEEEauthorblockN{Sidd Cheetancheri, Chidera Ibe, Aryan Sapre, Chetan Boddeti}
+\IEEEauthorblockA{Team BlockSkippers \quad CS 598 Hardware and Software for AI, Fall 2026\\
+University of Illinois Urbana-Champaign}}
+\maketitle
+
+\begin{abstract}
+BLASST skips the value-tile load for key blocks whose softmax contribution falls below a threshold, and NVIDIA ships
+it as a decode kernel in TensorRT-LLM. The skip decision (the \emph{vote}) depends on the query--key product, so a
+value tile cannot be fetched until its vote is in. The shipped kernel hides that wait by keeping $D{=}3$ tiles in
+flight instead of 2, paying one extra value tile of shared memory per thread block. We ask whether the wait is
+really hidden and whether $D{=}3$ is the right price. On an H200 we reproduce the paper's decode results from its own
+kernel, with output bytes identical to the released artifact in every configuration, and then test two kernel
+changes and a depth sweep. Replaying recorded votes, so value loads never wait, gains at most 2.2\% (median 0.6\%) on
+synthetic inputs and at most 0.3\% on attention captured from Qwen3-4B: the wait is already hidden, so no vote
+predictor can pay off. Depth matters only through how many thread blocks fit on an SM, and its effect flips with
+sparsity: $D{=}4$ is up to 2\% faster when nothing is skipped and 4--9\% slower at high sparsity (58--82\% of tiles
+on real attention), so the stock $D{=}3$ is the right choice. We also find that 3-blocks-per-SM configurations vary by up to 7\% between
+jobs on the same GPU model, which misled one of our own intermediate conclusions.
+\end{abstract}
+
+\section{Problem and Motivation}
+LLM decoding is memory-bound: each generated token reads the entire KV cache once, with little arithmetic per
+byte. BLASST~\cite{blasst} cuts that traffic by thresholding the softmax. For each tile of keys the kernel computes
+the query--key scores (BMM1); if every score is far enough below the running maximum that its softmax weight is
+negligible, the tile's value load and its probability--value product (BMM2) are skipped. Only value traffic can be
+saved, since keys must be read to decide, so the speedup is bounded by about $2\times$. NVIDIA merged a Hopper decode
+kernel for this into TensorRT-LLM's XQA path~\cite{trtpr}, and the paper's H200 decode numbers come from that kernel.
+
+Skipping adds a dependency that dense attention does not have (Fig.~\ref{fig:mech}): a value tile cannot be fetched
+until its vote is known. The paper says so directly: V ``cannot be pre-fetched until the skip-check is computed after
+BMM1.'' The shipped kernel's answer is a deeper pipeline. Score and value tiles share buffer slots, and enabling
+skipping raises their count $D$ from 2 to 3, so while one tile waits for its vote, others are loading. The extra slot
+is an extra value tile of shared memory per thread block (CTA): for the paper's shape with a BF16 cache, 77{,}184~B
+instead of 58{,}368~B, which drops residency from 3 to 2 CTAs per SM. Every deployment that turns skipping on pays
+this, and neither the paper nor the code evaluates other depths.
+
+We study two questions. \textbf{RQ1:} is $D{=}3$ the right depth across model shape, batch, length and sparsity?
+\textbf{RQ2:} is the vote wait actually hidden, or could \emph{speculating} on the vote, fetching values before it
+arrives, buy back latency or let a shallower pipeline match stock? We change only when memory moves, never which
+tiles are used, so every variant must produce the stock kernel's output bytes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{mechanism}
+\caption{The skip-softmax decode pipeline inside one thread block (schematic, not to scale). Each tile's K load
+feeds BMM1 and the skip vote; its V load must wait for the vote, and skipped tiles load no V at all. $D$ buffer
+slots let $D$ tiles be in flight. M1 and M2 (\S\ref{sec:approach}) shorten or remove the wait.}
+\label{fig:mech}
+\end{figure*}
+
+\section{State of the Art and Our Contribution}
+\textbf{BLASST}~\cite{blasst} is our baseline and its pipeline depth our subject; we reuse its kernel unchanged in
+every respect except the buffer count and the two load-timing changes below. \textbf{FlashAttention-3}~\cite{fa3} and
+\textbf{Flash-Decoding}~\cite{flashdecoding} established the warp-specialized, asynchronous Hopper pipeline and the
+split-sequence decode schedule this kernel inherits; neither has a data-dependent skip on the load path.
+\textbf{PRR}~\cite{prr} hides an analogous stall in top-$k$ sparse attention by overlapping a separate selection
+pass; in BLASST the selector \emph{is} BMM1, so only the value load can be speculated. \textbf{CoSA}~\cite{cosa} lets a
+cheap proxy drive block scheduling but changes which blocks are attended, and asynchronous KV
+prefetching~\cite{asyncprefetch} targets dense attention, where the needed data is known in advance. Query-aware
+sparsity methods (Quest, SparQ, Loki~\cite{estimators}) compete with BLASST rather than with this work; we had planned
+to borrow them as vote predictors.
+
+\textbf{What is new.} (1) A bit-exact reproduction of the paper's decode results from its released kernel, with the
+configuration differences that hid it identified. (2) A direct measurement of how much of the vote latency is
+exposed: an upper bound from replaying recorded votes, on synthetic and real attention. (3) A depth sweep across shape,
+batch, length and sparsity showing that $D$ acts only through CTAs per SM and that its sign flips with sparsity.
+(4) A timing-variance hazard specific to this kernel's occupancy. What we \emph{reused}: the kernel, its test
+harness, and TensorRT-LLM's split heuristic; the paper's artifact provides the reference numbers.
+
+\section{Approach}\label{sec:approach}
+\textbf{Depth knob.} The kernel hard-codes three score/value slots on the skip path; we make the count a compile-time
+parameter $D\in\{2,3,4\}$. Every slot index is taken modulo the count, so no other code changes.
+
+\textbf{M1: hoist.} The value loader looks up which page of the paged KV cache holds a tile only after the vote,
+although the answer never depends on it. M1 moves that lookup ahead of the vote wait.
+
+\textbf{M2: recorded-vote replay.} One run records every tile's vote; a second run reads them, so value loads for
+surviving tiles issue without waiting. This is a \emph{perfect} vote predictor with no prediction cost, so its gain
+bounds what any real predictor could achieve. A run-time check counts disagreements between replayed and live votes.
+
+\textbf{Correctness gate.} Every run prints a 64-bit FNV-1a hash of the output bytes. We also build the paper
+artifact's own kernel tree~\cite{trtpr} (fork \cd{ae01297}) with only a harness patch, and require one hash per
+configuration across the artifact, stock, every $D$, M1, M2 and a statistics build. The harness's host reference
+check runs alongside.
+
+\section{Evaluation Methodology}
+\textbf{Hardware and software.} One NVIDIA H200 (132 SMs) on NCSA Delta, CUDA 13.2, gcc 14; clocks could not be
+locked (no root), so we record them and repeat runs. The real-input runs used a rented H200 (CUDA 12.8) and are
+reported separately. \textbf{Kernel benchmark.} TensorRT-LLM's XQA unit-test harness times 100 back-to-back calls
+after 20 warm-up calls and reports the mean; latency is our primary metric, with tiles skipped, CTAs per SM and
+shared memory as secondary metrics. \textbf{Shapes.} The paper's shape (64 query / 4 KV heads, head dim 128) and a
+Llama-3/Qwen3 shape (32 / 8 heads), with BF16 or FP8 KV caches, batch 4--128, contexts 4K--64K.
+\textbf{Inputs.} The harness's random $\mathcal{N}(0,1)$ tensors, where sparsity is set by the threshold; and
+post-RoPE Q/K/V captured from Qwen3-4B~\cite{qwen3} at one decode step of a 16K-token LongBench~\cite{longbench}
+NarrativeQA prompt, layers 4, 18 and 31.
+\textbf{Baselines.} The stock kernel ($D{=}3$), the skip-disabled build, and the artifact's published numbers.
+
+\textbf{Controlled variables.} Three choices turned out to matter more than any kernel change.
+(i) \emph{Sequence split:} TensorRT-LLM splits each sequence across several CTAs (4 at batch 64, 16K) and the
+artifact does too; the upstream harness used 1. Because the vote compares each tile to the running maximum
+\emph{within its CTA}, the split changes which tiles are skipped: at threshold 1.0 we skipped 80\% of tiles instead of
+the paper's 52\%. All results use TensorRT-LLM's split. (ii) \emph{Launch overlap:} with programmatic dependent
+launch on, the next timed call's CTAs fill slots the previous call leaves free and pile onto a few SMs, inflating one
+3-CTA/SM configuration's time by 38\% (0.655 vs.\ 0.474~ms). Real decode interleaves other kernels, so we disable it.
+(iii) \emph{Cross-job variance} (\S\ref{sec:depth}): variants are compared only within one job, interleaved, with
+the order alternated between repeats.
+
+\section{Results}
+\subsection{Reproduction and correctness}
+Fig.~\ref{fig:repro} compares our speedups with the artifact's. At matched configuration, sparsity agrees within 0.6
+points at every threshold and speedup within $0.04\times$, for both cache types; the FP8 gap we reported at the
+midterm ($1.00\times$ vs.\ $1.17\times$ at 52\%) was entirely the sequence split. In a dedicated job covering BF16 and
+FP8, thresholds 0--5, splits 1 and 4, and 16K and 64K contexts (12 configurations, 82 runs), each configuration
+produced a single output hash across the artifact's kernel and all our variants, and threshold 0 matched the
+skip-disabled build. The host reference check fails for FP8 at threshold 1.0, for the artifact's kernel as well; we
+traced every failing head to 14--23 of 65{,}536 tiles whose vote flips between host and GPU, all within 0.0064 of
+the threshold, i.e.\ FP8 rounding of borderline tiles rather than a kernel bug.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{repro}
+\caption{Speedup vs.\ tiles skipped, paper shape, batch 64, 16K context, 4 CTAs per sequence. BF16 relative to
+skip-on at threshold 0, FP8 relative to skip-off, matching the artifact's baselines. Squares: the artifact's
+published results.}
+\label{fig:repro}
+\end{figure}
+
+\subsection{RQ2: the vote wait is already hidden}
+Fig.~\ref{fig:m2} shows M2's gain over the stock kernel. With random inputs (paper shape, batch 4--128, $D{=}2$ and
+3, thresholds 0 and 1.0, BF16 and FP8) the gain is at most 2.2\% and the median 0.6\%, largest at batch 4 where few
+CTAs are available to hide latency. On real attention it is 0.0--0.3\%, within the 0.3\% run-to-run noise. Replayed
+and live votes agreed in every run. M1 gains at most 1\%. M2 also does not let $D{=}2$ match $D{=}3$ where they
+differ (BF16 batch 64: 0.539 vs.\ 0.502~ms), because that gap is occupancy, not exposed vote latency. Since a perfect
+predictor recovers about 2\% at best, a real one, which mispredicts and costs work, cannot pay off; we dropped the
+planned estimator.
+
+FP8 does have a real zero-sparsity cost: with nothing skipped, skip-on is 1--4\% slower than skip-off at
+TensorRT-LLM's split and 16\% slower with one CTA per SM. M2 does not remove it and no $D$ recovers it. Nsight Compute
+shows skip-on executes about 11\% more instructions (tile maximum, vote, barrier traffic); with many CTAs this is
+mostly hidden, but with one CTA per SM the extra handshake each tile adds is serial. FP8 tiles carry half the bytes
+of BF16 tiles, so this fixed per-tile work is a larger share of their time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m2bound}
+\caption{M2 (recorded-vote replay) gain over the stock kernel. Left: random inputs, paper shape, 16K, $D{=}2/3$,
+thresholds 0 and 1.0. Right: Qwen3-4B attention, Llama shape, 16K, thresholds 0, 0.001, 0.01 (0--82\% skipped), mean
+of 3 runs.}
+\label{fig:m2}
+\end{figure}
+
+\subsection{RQ1: depth acts through occupancy, and flips with sparsity}\label{sec:depth}
+For BF16 at the Llama shape, $D{=}3$ fits 3 CTAs per SM and $D{=}4$ fits 2; for the paper's BF16 shape both fit 2, and
+FP8 fits 3 at every depth. Fig.~\ref{fig:depth} compares $D{=}4$ with $D{=}3$ where the residency differs. With
+nothing skipped, $D{=}4$ is up to 1.9\% faster at 16K and 64K (but 5.4\% slower at 4K, batch 33). With threshold
+1.0 it is 6.7--9.2\% slower at every length and batch. Where residency is unchanged (paper BF16, Llama FP8), $D{=}4$
+and $D{=}3$ differ by at most 1.3\%, and the output hash was identical at all 26 points. On real attention the
+picture is the same: up to 2.1\% faster at threshold 0 and 4--6\% slower at 58--82\% skipped, within 1.5 points of
+random inputs at matched sparsity. A plausible explanation, not yet verified, is that a skipped tile moves only K, so
+each CTA has less memory work per tile and more resident CTAs are needed to keep DRAM busy; $D{=}3$'s third CTA per SM
+supplies them.
+
+\textbf{A cautionary result.} An earlier job, compared against another, suggested $D{=}4$ was 8\% faster for this
+shape. Repeating each configuration in separate jobs showed why: configurations at 3 CTAs per SM ran up to 6.7\%
+slower in one job than another on the same GPU model and build, while 2-CTAs-per-SM configurations agreed within
+0.4\%. Within one job the spread was at most 0.26\%. Interleaving $D{=}3$ and $D{=}4$ in one job removed the apparent
+win. Benchmarks of this kernel that compare occupancy-changing variants across jobs can be off by several percent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{depth}
+\caption{$D{=}4$ speedup over stock $D{=}3$, Llama shape, BF16 cache (3 vs.\ 2 CTAs per SM). Left: random inputs,
+batch 33/64/128, mean of 2--3 interleaved repeats. Right: Qwen3-4B attention vs.\ random inputs at matched
+sparsity, 16K.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Real attention}
+Real attention is far more peaked than random inputs: a threshold of 0.001 already skips 28--55\% of tiles and 0.01
+skips 58--82\% (batch 33/64/128), where random inputs need 0.45 and 0.68. Skipped tiles also cluster: at the lower sparsity
+setting, 39--49\% of real skipped tiles sit in runs of 8 or more versus 3--22\% for random inputs. Clustering was the
+case most likely to expose the vote wait, but at matched sparsity real and random latency agree within 0.6\% (batch 64 and 128).
+
+\section{Limitations and Negative Results}
+\textbf{Negative result.} The proposal's premise, that the vote wait is an exposed cost worth speculating on, does
+not hold for this kernel: the bound is about 2\% on synthetic and 0.3\% on real attention. Our required target, a
+depth that beats $D{=}3$ somewhere, was not met in any regime with skipping active; we now report that $D{=}3$ is
+right. \textbf{Scope.} Real-input evidence covers one model, one prompt, three layers and one decode step, on a
+different machine and CUDA version from the Delta results. All results are single-kernel latencies; we did not run
+end to end, so per-token impact depends on attention's share of decode time. Clocks were not locked, which we
+mitigate with interleaving and repeats. \textbf{Open.} The mechanism behind the sparsity-dependent flip is a
+hypothesis; we recorded per-CTA placement ($D{=}3$ runs 6--9 CTAs per SM over the kernel, $D{=}4$ 6--8) but have not
+connected it to the timing. We have not identified which barrier carries FP8's extra waits.
+
+\section{Conclusion}
+BLASST's shipped decode kernel already hides the skip vote: even a perfect predictor recovers at most 2.2\% on
+synthetic inputs and 0.3\% on real attention, so speculating on the vote is not worth building. Pipeline depth matters
+only through CTAs per SM, helping slightly when nothing is skipped and costing 4--9\% once most tiles are, which makes
+NVIDIA's $D{=}3$ the right default. Getting there required matching the paper's sequence split, disabling launch
+overlap, and comparing variants only within one job; each of those moved results more than any kernel change did.
+
+\begin{thebibliography}{10}
+\bibitem{blasst} J. Yuan, C. Shinn, K. Xu, et al., ``BLASST: Dynamic BLocked Attention Sparsity via Softmax
+Thresholding,'' in \emph{Proc. MLSys}, 2026. arXiv:2512.12087.
+\bibitem{trtpr} NVIDIA TensorRT-LLM, PR \#10264, ``Add Hopper XQA decode support for skip softmax attention,''
+Jan.\ 2026. Kernel \cd{cpp/kernels/xqa/mha\_sm90.cu}. Artifact: \nolinkurl{github.com/cameronshinn/blasst-ae-mlsys26},
+kernel tree \nolinkurl{pengbowang-nv/TensorRT-LLM@ae01297}.
+\bibitem{fa3} J. Shah, G. Bikshandi, Y. Zhang, V. Thakkar, P. Ramani, and T. Dao, ``FlashAttention-3: Fast and
+Accurate Attention with Asynchrony and Low-precision,'' in \emph{Proc. NeurIPS}, 2024.
+\bibitem{flashdecoding} T. Dao, D. Haziza, F. Massa, and G. Sizov, ``Flash-Decoding for long-context inference,''
+blog post, Oct.\ 2023.
+\bibitem{prr} T. Wang, G. Rattihalli, A. Dhakal, J. Li, Z. Ren, D. Milojicic, and L. Shangguan, ``Predict, Reuse,
+and Repair: Accelerating Dynamic Sparse Attention for Long-Context LLM Decoding,'' arXiv:2606.30389, 2026.
+\bibitem{cosa} Y. Xue, L. Niu, H. Liu, et al., ``CoSA: Accelerating Long-Context Inference via Proxy-Kernel
+Co-Designed Sparse Attention,'' arXiv:2607.25291, 2026.
+\bibitem{asyncprefetch} Y. Dong, Y. Miao, W. Li, et al., ``Accelerating LLM Inference Throughput via Asynchronous
+KV Cache Prefetching,'' arXiv:2504.06319, 2025.
+\bibitem{estimators} J. Tang et al., ``Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference,'' ICML
+2024; L. Ribar et al., ``SparQ Attention: Bandwidth-Efficient LLM Inference,'' ICML 2024; P. Singhania et al.,
+``Loki: Low-Rank Keys for Efficient Sparse Attention,'' NeurIPS 2024.
+\bibitem{qwen3} Qwen Team, ``Qwen3 Technical Report,'' arXiv:2505.09388, 2025.
+\bibitem{longbench} Y. Bai et al., ``LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding,''
+in \emph{Proc. ACL}, 2024.
+\end{thebibliography}
+
+\section*{Team Contributions}
+\textbf{Sidd Cheetancheri:} the depth knob and the M1 and M2 kernel changes, Delta jobs and analysis.
+\textbf{Chidera Ibe:} the artifact reproduction, and the real-model capture path and real-input runs.
+\textbf{Aryan Sapre:} the output-hash correctness gate.
+\textbf{Chetan Boddeti:} the Nsight Compute profile of the FP8 overhead.
+All four wrote the report and poster.
+
+\end{document}

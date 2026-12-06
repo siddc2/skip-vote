@@ -1,0 +1,4 @@
+This directory is the BLASST artifact's XQA tree, fetched unmodified from
+https://github.com/pengbowang-nv/TensorRT-LLM/tree/ae01297/cpp/kernels/xqa on 2026-11-11.
+Only change: test/test.cpp (output hash on every run + TEST(Perf, cs598_point)), marked // CS598:.
+The kernel files are untouched, so its output is the paper's kernel's output.
